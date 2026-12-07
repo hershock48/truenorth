@@ -158,7 +158,7 @@ export default async function Home() {
             {cases.map((c, i) => (
               <Reveal key={c.shop.key} delay={i * 90}>
                 {/* Each card carries a taste of that counter, not just an address. */}
-                <MapCard location={c.shop} scooping={c.flavors} />
+                <MapCard location={c.shop} scooping={c.flavors} total={c.total} />
               </Reveal>
             ))}
           </div>

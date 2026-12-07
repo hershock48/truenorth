@@ -32,11 +32,21 @@ export default function MapCard({
   location,
   showMap = false,
   scooping = [],
+  total = scooping.length,
 }: {
   location: Location;
   showMap?: boolean;
   scooping?: Flavor[];
+  /** Every flavor in this shop's case, all boards, so the card can say how
+      many more there are than the few it shows. */
+  total?: number;
 }) {
+  // The card shows a taste, five chips. Without a count beside them the
+  // five read as the whole case (Kevin, 6 Dec 2026: "it looks like those
+  // are the only ones that are there"), so the sixth chip is a link that
+  // says how many more and goes to this shop's full board.
+  const shown = scooping.slice(0, 5);
+  const more = Math.max(0, total - shown.length);
   const span = uniformDailySpan(location.hours);
   // Shut for the winter: no hours table to read, and the second button
   // sends people to the shop that is scooping instead of a phone nobody
@@ -122,7 +132,7 @@ export default function MapCard({
               Scooping today
             </p>
             <ul className="mt-2 flex flex-wrap gap-1.5">
-              {scooping.slice(0, 5).map((f, i) => (
+              {shown.map((f, i) => (
                 <li
                   key={f.name}
                   className={`rounded-full px-3 py-1 text-sm font-medium text-ink ${
@@ -135,6 +145,16 @@ export default function MapCard({
                   {f.name}
                 </li>
               ))}
+              {more > 0 ? (
+                <li>
+                  <Link
+                    href={`/flavors?at=${location.slug}`}
+                    className="inline-flex rounded-full px-3 py-1 text-sm font-semibold text-north-deep ring-1 ring-inset ring-north-deep/40 hover:bg-north/10 hover:ring-north-deep"
+                  >
+                    and {more} more, see them all
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </div>
         ) : null}
