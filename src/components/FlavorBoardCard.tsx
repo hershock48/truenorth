@@ -28,16 +28,20 @@ const ACCENT: Record<string, { ribbon: string; rule: string }> = {
 export default function FlavorBoardCard({
   board,
   showShopTags = false,
+  emptyNote,
 }: {
   board: Board;
   showShopTags?: boolean;
+  /** What the card says when it has no flavors left to list (the flavors
+      page can hide every one of a board with its allergen switches). */
+  emptyNote?: string;
 }) {
   const boardTag = showShopTags ? shopOnlyLabel(locations, board.at) : null;
 
   return (
     <section
       aria-labelledby={`board-${board.key}`}
-      className="h-full overflow-hidden rounded-[--radius-panel] border border-ink/10 bg-white"
+      className="overflow-hidden rounded-[--radius-panel] border border-ink/10 bg-white"
     >
       <div
         aria-hidden
@@ -55,6 +59,9 @@ export default function FlavorBoardCard({
         <p className="text-sm font-medium text-ink-soft">{board.subtitle}</p>
       </div>
       <div aria-hidden className={`mt-3 h-1 w-14 rounded-full ${(ACCENT[board.key] ?? ACCENT.handscooped).rule}`} />
+      {board.flavors.length === 0 && emptyNote ? (
+        <p className="mt-4 text-sm text-ink-soft">{emptyNote}</p>
+      ) : null}
       <ul className="mt-4 divide-y divide-ink/5">
         {board.flavors.map((f) => {
           const flavorTag =

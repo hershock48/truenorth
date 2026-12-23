@@ -18,7 +18,11 @@ import {
  * clocks; callers render a placeholder for that beat.
  */
 export function useOpenState(hours: readonly Hours[]) {
-  const [state, setState] = useState<{ open: boolean; text: string } | null>(null);
+  /* `short` is the same fact without the lead word, for the status line
+     under the header, where the shop name and the dot already say it. */
+  const [state, setState] = useState<{ open: boolean; text: string; short: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     function compute() {
@@ -39,7 +43,11 @@ export function useOpenState(hours: readonly Hours[]) {
 
       const today = hours.find((h) => h.day === day);
       if (today && now >= today.open && now < today.close) {
-        setState({ open: true, text: `Open now until ${formatHour(today.close)}` });
+        setState({
+          open: true,
+          text: `Open now until ${formatHour(today.close)}`,
+          short: `Open until ${formatHour(today.close)}`,
+        });
         return;
       }
 
@@ -55,7 +63,7 @@ export function useOpenState(hours: readonly Hours[]) {
             : i === 1
               ? `tomorrow at ${formatHour(slot.open)}`
               : `${slot.label} at ${formatHour(slot.open)}`;
-        setState({ open: false, text: `Closed. Opens ${when}` });
+        setState({ open: false, text: `Closed. Opens ${when}`, short: `Opens ${when}` });
         return;
       }
     }
@@ -72,7 +80,7 @@ export function useOpenState(hours: readonly Hours[]) {
 export function StatusDot({ open }: { open: boolean }) {
   const dot = open ? "bg-emerald-500" : "bg-cherry";
   return (
-    <span className={`relative flex h-2 w-2`}>
+    <span className="relative flex h-2 w-2 shrink-0">
       {open && (
         <span className={`absolute inline-flex h-full w-full animate-ping rounded-full ${dot} opacity-60`} />
       )}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import FlavorBoardCard from "@/components/FlavorBoardCard";
+import FlavorBoards from "@/components/FlavorBoards";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import { caseFor } from "@/data/liveCase";
@@ -101,20 +101,16 @@ export default async function FlavorsPage({
           </div>
         </Reveal>
 
-        <div className="grid gap-8 md:grid-cols-2">
-          {boards.map((board, i) => (
-            <Reveal key={board.key} delay={(i % 2) * 80}>
-              <FlavorBoardCard board={board} />
-            </Reveal>
-          ))}
-        </div>
+        {/* The key, the two allergen switches, the jump row and the boards. */}
+        <FlavorBoards boards={boards} />
 
         <Reveal>
           <div className="mt-10 rounded-[--radius-panel] bg-cream-dim px-6 py-6 md:px-8">
+            {/* The N and G key moved to the top of the boards (FlavorBoards),
+                where the marks start. */}
             <p className="text-ink">
-              <span className="font-semibold">N</span> contains nuts ·{" "}
-              <span className="font-semibold">G</span> contains gluten. Adult flavors are 21 and up,
-              ID at the counter. Everything is made without added dyes or hormones.
+              Adult flavors are 21 and up, ID at the counter. Everything is made without added
+              dyes or hormones.
             </p>
             <p className="mt-3 text-ink-soft">
               Chasing a favorite? Call {serving.name} at{" "}

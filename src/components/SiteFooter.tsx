@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import GlazedPlate from "@/components/GlazedPlate";
+import { navLinks } from "@/data/nav";
 import { site, locations, fullAddress, hoursLine, mapsUrl, shopHref } from "@/data/site";
 
 export default function SiteFooter() {
@@ -57,19 +58,30 @@ export default function SiteFooter() {
         <p>
           © {new Date().getFullYear()} {site.name}. All rights reserved.
         </p>
-        <div className="flex gap-5">
-          <a
-            href={site.social.facebook}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="tap hover:text-cream"
-          >
-            Facebook
-          </a>
-          <Link href="/contact" className="tap hover:text-cream">
-            Contact
-          </Link>
-        </div>
+        {/* Every page, not just Contact: someone who reads to the bottom of
+            a long board should not have to scroll back up to go anywhere
+            else. The shop pages are the two column headings above. */}
+        <nav aria-label="Footer">
+          <ul className="flex flex-wrap gap-x-5">
+            {navLinks.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="tap hover:text-cream">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <a
+                href={site.social.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tap hover:text-cream"
+              >
+                Facebook
+              </a>
+            </li>
+          </ul>
+        </nav>
       </div>
 
       {/*

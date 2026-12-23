@@ -3,6 +3,7 @@ import { Sora, Figtree } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import ShopStatusBar from "@/components/ShopStatusBar";
 import { site, locations, isClosedForSeason } from "@/data/site";
 import { uniformDailySpan } from "@/data/shops";
 
@@ -171,6 +172,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <SiteHeader />
+        <ShopStatusBar />
         <main id="main">{children}</main>
         <SiteFooter />
       </body>

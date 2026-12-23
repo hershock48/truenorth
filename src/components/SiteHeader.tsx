@@ -4,17 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import AnimatedLogo from "@/components/AnimatedLogo";
 import { usePathname } from "next/navigation";
-import { ORDERING_LIVE, site } from "@/data/site";
-
-/* Ordering is built but off for the demo, see ORDERING_LIVE in site.ts. */
-const links = [
-  { href: "/flavors", label: "Flavors" },
-  { href: "/menu", label: "Menu" },
-  ...(ORDERING_LIVE ? [{ href: "/order", label: "Order" }] : []),
-  { href: "/catering", label: "Catering" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-];
+import { navLinks as links, phoneLinks } from "@/data/nav";
+import { site } from "@/data/site";
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -84,9 +75,30 @@ export default function SiteHeader() {
           onClick={toggleMenu}
           aria-expanded={open}
           aria-controls="mobile-nav"
-          className="tap rounded-lg px-3 py-2 text-sm font-semibold text-ink md:hidden"
+          aria-label={open ? "Close the page list" : "Open the page list"}
+          className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink md:hidden"
         >
-          {open ? "Close" : "Menu"}
+          {/*
+            Three lines, not the word "Menu". On an ice cream shop's site
+            "Menu" means the prices, and the panel this opens has a link
+            called exactly that (Kevin, 23 Dec 2026). The lines cross into
+            an X while the panel is open.
+          */}
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.25"
+            strokeLinecap="round"
+          >
+            {open ? (
+              <path d="M6 6l12 12M18 6L6 18" />
+            ) : (
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            )}
+          </svg>
         </button>
       </div>
 
@@ -96,7 +108,7 @@ export default function SiteHeader() {
         className={`${open ? "block" : "hidden"} border-t border-ink/10 bg-cream px-5 pb-5 pt-2 md:hidden`}
       >
         <ul>
-          {links.map((l) => (
+          {phoneLinks.map((l) => (
             <li key={l.href}>
               <Link
                 href={l.href}

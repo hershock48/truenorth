@@ -72,7 +72,7 @@ export default function MapCard({
         />
       ) : null}
 
-      <div className="flex flex-1 flex-col p-6">
+      <div className="@container flex flex-1 flex-col p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-ink">
             {location.name}
@@ -159,7 +159,11 @@ export default function MapCard({
           </div>
         ) : null}
 
-        {/* Buttons, not text links, the pjs card ends on something you press. */}
+        {/* Buttons, not text links, the pjs card ends on something you press.
+            In a narrow card (a phone, or two cards side by side on a small
+            laptop) the shop button takes the first row and the others share
+            the second: three natural-width buttons left "Call" alone on a
+            row of its own. A wide card runs all three in one line. */}
         <div className="mt-auto flex flex-wrap gap-3 pt-5">
           {ORDERING_LIVE ? (
             <>
@@ -172,17 +176,41 @@ export default function MapCard({
             </>
           ) : (
             <>
-              <Link href={shopHref(location)} className="btn-primary !px-5 !py-2.5 text-sm">
+              <Link
+                href={shopHref(location)}
+                className="btn-primary w-full !px-5 !py-2.5 text-sm @md:w-auto"
+              >
                 The {location.name} shop
               </Link>
               {elsewhere ? (
-                <Link href={shopHref(elsewhere)} className="btn-secondary !px-5 !py-2.5 text-sm">
+                <Link
+                  href={shopHref(elsewhere)}
+                  className="btn-secondary flex-1 !px-5 !py-2.5 text-sm @md:flex-none"
+                >
                   {elsewhere.name} is open
                 </Link>
               ) : (
-                <a href={location.phoneHref} className="btn-secondary !px-5 !py-2.5 text-sm">
-                  Call
-                </a>
+                <>
+                  {/* Directions beside Call: the address above is a link, but
+                      a small one, and getting there is the commonest reason
+                      anyone opens this card on a phone. */}
+                  <a
+                    href={mapsUrl(location)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Directions to the ${location.name} shop`}
+                    className="btn-secondary flex-1 !px-5 !py-2.5 text-sm @md:flex-none"
+                  >
+                    Directions
+                  </a>
+                  <a
+                    href={location.phoneHref}
+                    aria-label={`Call the ${location.name} shop`}
+                    className="btn-secondary flex-1 !px-5 !py-2.5 text-sm @md:flex-none"
+                  >
+                    Call
+                  </a>
+                </>
               )}
             </>
           )}
