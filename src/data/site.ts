@@ -194,9 +194,15 @@ export function fullAddress(l: Location) {
   return `${l.street}, ${l.city}, ${l.state} ${l.zip}`;
 }
 
+/*
+  Directions by ADDRESS, never a search for the name. A name search opens
+  whatever listing Google ranks nearest, which is somebody else the day a
+  listing is missing or renamed (it happened on another build, Dec 2026).
+  The address alone always lands on the building.
+*/
 export function mapsUrl(l: Location) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${site.name}, ${fullAddress(l)}`,
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+    fullAddress(l),
   )}`;
 }
 

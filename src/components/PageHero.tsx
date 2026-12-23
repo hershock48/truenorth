@@ -6,13 +6,19 @@ export default function PageHero({
   kicker,
   title,
   lede,
+  compact = false,
 }: {
   kicker: string;
   title: string;
   lede?: string;
+  /** Less air above and below on a phone, for a page whose content is the
+      point and should start on the first screen (the flavor board). */
+  compact?: boolean;
 }) {
   return (
-    <section className="mx-auto max-w-6xl px-5 pb-10 pt-14 md:pt-20">
+    <section
+      className={`mx-auto max-w-6xl px-5 md:pt-20 ${compact ? "pb-6 pt-8 md:pb-10" : "pb-10 pt-14"}`}
+    >
       <Reveal>
         <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-north-deep">
           <CompassRose size={20} className="text-north" />

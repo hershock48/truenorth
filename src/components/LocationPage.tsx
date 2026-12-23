@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import FlavorBoardCard from "@/components/FlavorBoardCard";
+import FlavorBoardSummary from "@/components/FlavorBoardSummary";
 import MeltEdge from "@/components/MeltEdge";
 import MenuSectionCard from "@/components/MenuSectionCard";
 import OpenNow from "@/components/OpenNow";
@@ -243,13 +243,11 @@ export default async function LocationPage({ location }: { location: Location })
               </p>
             )}
           </Reveal>
-          <div className="mt-8 grid gap-8 md:grid-cols-2">
-            {shopBoards.map((board, i) => (
-              <Reveal key={board.key} delay={(i % 2) * 80}>
-                <FlavorBoardCard board={board} />
-              </Reveal>
-            ))}
-          </div>
+          {/* Names only here; the full board, with every description and
+              the allergen marks, is /flavors for this shop. */}
+          <Reveal className="mt-8">
+            <FlavorBoardSummary boards={shopBoards} location={location} />
+          </Reveal>
         </div>
       </section>
       {/* The signature melt closes the teal band, exactly as on the homepage. */}

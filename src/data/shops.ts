@@ -67,3 +67,34 @@ export function uniformDailySpan(hours: readonly Hours[]) {
     ? { open: first.open, close: first.close }
     : null;
 }
+
+/**
+ * Where to break a list of boards into two desktop columns. The boards are
+ * very uneven (one long hand-scooped list, three short ones), and a plain
+ * two-column grid stretched the short card to the long one and left a white
+ * hole beside it. This returns how many boards go in the first column, the
+ * rest go in the second, so reading order never changes and a phone still
+ * stacks them as written. A described flavor counts double: it takes two
+ * lines where a bare name takes one.
+ */
+export function boardColumnSplit(
+  boards: readonly { flavors: readonly { note?: string }[] }[],
+): number {
+  if (boards.length < 2) return boards.length;
+  const weight = boards.map(
+    (b) => 3 + b.flavors.reduce((n, f) => n + (f.note ? 2 : 1), 0),
+  );
+  const total = weight.reduce((a, b) => a + b, 0);
+  let best = 1;
+  let bestGap = Infinity;
+  let left = 0;
+  for (let k = 1; k < boards.length; k++) {
+    left += weight[k - 1];
+    const gap = Math.abs(total - 2 * left);
+    if (gap < bestGap) {
+      bestGap = gap;
+      best = k;
+    }
+  }
+  return best;
+}

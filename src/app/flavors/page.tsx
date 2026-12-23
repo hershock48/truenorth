@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import FlavorBoardCard from "@/components/FlavorBoardCard";
+import FlavorBoards from "@/components/FlavorBoards";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import { caseFor } from "@/data/liveCase";
@@ -50,7 +50,7 @@ export default async function FlavorsPage({
 }) {
   const { at } = await searchParams;
   const shop = locationBySlug(at ?? "") ?? locations[0];
-  const { boards, updatedLabel } = await caseFor(shop.key);
+  const { boards, updatedLabel, stale } = await caseFor(shop.key);
   const count = boards.reduce((n, b) => n + b.flavors.length, 0);
   /*
     An empty case never reads "0 flavors scooping". A shop shut for the
@@ -66,11 +66,15 @@ export default async function FlavorsPage({
       }`
     : count === 0
       ? `Nothing is on the ${shop.name} board right now. Call the shop and we will tell you what is in the case.`
-      : `${count} flavors scooping at our ${shop.name} shop right now. The case changes daily, and this list follows it. Last updated ${updatedLabel}.`;
+      : stale
+        ? // An old board never says "right now": the date leads, and the
+          // line under the boards sends anyone chasing a flavor to the phone.
+          `${count} flavors on the board, last updated ${updatedLabel}.`
+        : `${count} flavors scooping right now. Last updated ${updatedLabel}.`;
 
   return (
     <>
-      <PageHero kicker="The board" title={`In the ${shop.name} case`} lede={lede} />
+      <PageHero kicker="The board" title={`In the ${shop.name} case`} lede={lede} compact />
 
       <section className="mx-auto max-w-6xl px-5 pb-20">
         {/* The shop is the first decision, and it is never implied. */}
@@ -78,7 +82,7 @@ export default async function FlavorsPage({
           <div
             role="tablist"
             aria-label="Choose a shop"
-            className="mb-8 flex flex-wrap gap-3"
+            className="mb-5 flex flex-wrap gap-3"
           >
             {locations.map((l) => {
               const current = l.key === shop.key;
@@ -101,20 +105,16 @@ export default async function FlavorsPage({
           </div>
         </Reveal>
 
-        <div className="grid gap-8 md:grid-cols-2">
-          {boards.map((board, i) => (
-            <Reveal key={board.key} delay={(i % 2) * 80}>
-              <FlavorBoardCard board={board} />
-            </Reveal>
-          ))}
-        </div>
+        {/* The key, the two allergen switches, the jump row and the boards. */}
+        <FlavorBoards boards={boards} />
 
         <Reveal>
           <div className="mt-10 rounded-[--radius-panel] bg-cream-dim px-6 py-6 md:px-8">
+            {/* The N and G key moved to the top of the boards (FlavorBoards),
+                where the marks start. */}
             <p className="text-ink">
-              <span className="font-semibold">N</span> contains nuts ·{" "}
-              <span className="font-semibold">G</span> contains gluten. Adult flavors are 21 and up,
-              ID at the counter. Everything is made without added dyes or hormones.
+              Adult flavors are 21 and up, ID at the counter. Everything is made without added
+              dyes or hormones.
             </p>
             <p className="mt-3 text-ink-soft">
               Chasing a favorite? Call {serving.name} at{" "}
@@ -142,6 +142,11 @@ export default async function FlavorsPage({
                 <>
                   <Link href={shopHref(shop)} className="btn-primary text-sm">
                     The {shop.name} shop
+                  </Link>
+                  {/* The board has no prices on it, and someone who read to
+                      the end of it is asking what a scoop costs. */}
+                  <Link href="/menu" className="btn-secondary text-sm">
+                    Menu and prices
                   </Link>
                   <a href={serving.phoneHref} className="btn-secondary text-sm">
                     Call {serving.phone}
