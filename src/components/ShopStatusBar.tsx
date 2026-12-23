@@ -1,7 +1,15 @@
 "use client";
 
 import { StatusDot, useOpenState } from "@/components/OpenNow";
-import { isClosedForSeason, locations, mapsUrl, type Location } from "@/data/site";
+import { uniformDailySpan } from "@/data/shops";
+import {
+  SEASON_CLOSED_LINE,
+  formatHour,
+  isClosedForSeason,
+  locations,
+  mapsUrl,
+  type Location,
+} from "@/data/site";
 
 /**
  * The line under the header, on every page: is the shop open, how do I get
@@ -12,20 +20,25 @@ import { isClosedForSeason, locations, mapsUrl, type Location } from "@/data/sit
  * It scrolls away with the page. The header above it is the sticky part, and
  * a second sticky row would take a tenth of a phone screen for good.
  *
- * One row per shop that is open this season. A shop shut for the winter has
- * no row at all: the cards and the shop page already say so, and a row with
- * a Directions button to a locked door is worse than no row.
+ * One row per shop that is open this season, with its buttons. A shop shut
+ * for the winter gets words and no buttons: someone from that town needs to
+ * know before they read any further, and a Directions button to a locked
+ * door is worse than none.
  */
 function Row({ location }: { location: Location }) {
   const state = useOpenState(location.hours);
+  /*
+    Before the browser clock answers, the shortest true thing: the day's
+    hours. The long summary ("Open noon to 9pm, every day") wrapped to two
+    lines on a phone and then snapped back to one when the live words came
+    in, and everything under the bar jumped.
+  */
+  const span = uniformDailySpan(location.hours);
+  const waiting = span
+    ? `Open ${formatHour(span.open)} to ${formatHour(span.close)}`
+    : location.hoursSummary;
   return (
-    /*
-      min-h-12 with the text free to take two lines: the words change when
-      the browser clock answers ("Open noon to 9pm, every day" becomes "Open
-      until 9pm"), and a row that grew or shrank with them would shove the
-      page. Two lines of this type fit inside the row's height either way.
-    */
-    <div className="flex min-h-12 items-center justify-between gap-4 md:justify-start md:gap-8">
+    <div className="flex min-h-12 w-full items-center justify-between gap-4 md:w-auto md:justify-start md:gap-8">
       <p className="flex min-w-0 items-center gap-2 text-sm font-medium leading-5 text-ink">
         {state ? (
           <StatusDot open={state.open} />
@@ -36,7 +49,7 @@ function Row({ location }: { location: Location }) {
           <span className="font-semibold">{location.name}</span>
           <span aria-hidden> · </span>
           <span className="sr-only">: </span>
-          {state ? state.short : location.hoursSummary}
+          {state ? state.short : waiting}
         </span>
       </p>
       <p className="flex shrink-0 items-center gap-4 text-sm font-semibold">
@@ -63,14 +76,22 @@ function Row({ location }: { location: Location }) {
 
 export default function ShopStatusBar() {
   const open = locations.filter((l) => !isClosedForSeason(l));
+  const shut = locations.filter(isClosedForSeason);
   if (open.length === 0) return null;
   return (
     <aside aria-label="Open today" className="border-b border-ink/10 bg-cream-dim">
-      <div
-        className={`mx-auto grid max-w-6xl gap-x-10 px-5 ${open.length > 1 ? "md:grid-cols-2" : ""}`}
-      >
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-10 px-5">
         {open.map((l) => (
           <Row key={l.key} location={l} />
+        ))}
+        {/* Under the row on a phone, at the far end of it on a desktop. */}
+        {shut.map((l) => (
+          <p key={l.key} className="-mt-1 w-full pb-2 pl-4 text-sm text-ink-soft md:mt-0 md:w-auto md:pb-0 md:pl-0">
+            <span className="font-semibold text-ink">{l.name}</span>
+            <span aria-hidden> · </span>
+            <span className="sr-only">: </span>
+            {SEASON_CLOSED_LINE}
+          </p>
         ))}
       </div>
     </aside>

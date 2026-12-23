@@ -33,6 +33,7 @@ export default function MapCard({
   showMap = false,
   scooping = [],
   total = scooping.length,
+  stale = false,
 }: {
   location: Location;
   showMap?: boolean;
@@ -40,6 +41,9 @@ export default function MapCard({
   /** Every flavor in this shop's case, all boards, so the card can say how
       many more there are than the few it shows. */
   total?: number;
+  /** The board has not been updated in days (liveCase.ts), so the chips
+      are "on the board", not "scooping today". */
+  stale?: boolean;
 }) {
   // The card shows a taste, five chips. Without a count beside them the
   // five read as the whole case (Kevin, 6 Dec 2026: "it looks like those
@@ -129,7 +133,7 @@ export default function MapCard({
         {scooping.length > 0 ? (
           <div className="mt-4">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
-              Scooping today
+              {stale ? "On the board" : "Scooping today"}
             </p>
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {shown.map((f, i) => (

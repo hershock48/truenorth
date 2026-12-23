@@ -184,3 +184,18 @@ test("the merged all-shops view is live only when every shop answers", async () 
   assert.equal(byName["Everywhere"], undefined);
   assert.deepEqual([...byName["Only Here"]], ["marshall"]);
 });
+
+test("stale: a board updated today is fresh, an old one and the static board are not", async () => {
+  const fresh = await live({ reply: async () => feed("marshall", { updatedAt: Date.now() - 60_000 }) }).caseFor("marshall");
+  assert.equal(fresh.live, true);
+  assert.equal(fresh.stale, false);
+
+  const fourDays = 4 * 24 * 60 * 60 * 1000;
+  const old = await live({ reply: async () => feed("marshall", { updatedAt: Date.now() - fourDays }) }).caseFor("marshall");
+  assert.equal(old.live, true);
+  assert.equal(old.stale, true);
+
+  const fallback = await live({ env: {} }).caseFor("marshall");
+  assert.equal(fallback.live, false);
+  assert.equal(fallback.stale, true);
+});

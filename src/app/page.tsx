@@ -33,12 +33,13 @@ export default async function Home() {
   */
   const cases = await Promise.all(
     locations.map(async (l) => {
-      const { boards } = await caseFor(l.key);
+      const { boards, stale } = await caseFor(l.key);
       const homemade = boards.find((b) => b.key === "handscooped") ?? boards[0];
       return {
         shop: l,
         flavors: homemade?.flavors ?? [],
         total: boards.reduce((n, b) => n + b.flavors.length, 0),
+        stale,
       };
     }),
   );
@@ -158,7 +159,7 @@ export default async function Home() {
             {cases.map((c, i) => (
               <Reveal key={c.shop.key} delay={i * 90}>
                 {/* Each card carries a taste of that counter, not just an address. */}
-                <MapCard location={c.shop} scooping={c.flavors} total={c.total} />
+                <MapCard location={c.shop} scooping={c.flavors} total={c.total} stale={c.stale} />
               </Reveal>
             ))}
           </div>

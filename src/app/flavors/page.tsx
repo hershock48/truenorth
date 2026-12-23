@@ -50,7 +50,7 @@ export default async function FlavorsPage({
 }) {
   const { at } = await searchParams;
   const shop = locationBySlug(at ?? "") ?? locations[0];
-  const { boards, updatedLabel } = await caseFor(shop.key);
+  const { boards, updatedLabel, stale } = await caseFor(shop.key);
   const count = boards.reduce((n, b) => n + b.flavors.length, 0);
   /*
     An empty case never reads "0 flavors scooping". A shop shut for the
@@ -66,11 +66,15 @@ export default async function FlavorsPage({
       }`
     : count === 0
       ? `Nothing is on the ${shop.name} board right now. Call the shop and we will tell you what is in the case.`
-      : `${count} flavors scooping at our ${shop.name} shop right now. The case changes daily, and this list follows it. Last updated ${updatedLabel}.`;
+      : stale
+        ? // An old board never says "right now": the date leads, and the
+          // line under the boards sends anyone chasing a flavor to the phone.
+          `${count} flavors on the board, last updated ${updatedLabel}.`
+        : `${count} flavors scooping right now. Last updated ${updatedLabel}.`;
 
   return (
     <>
-      <PageHero kicker="The board" title={`In the ${shop.name} case`} lede={lede} />
+      <PageHero kicker="The board" title={`In the ${shop.name} case`} lede={lede} compact />
 
       <section className="mx-auto max-w-6xl px-5 pb-20">
         {/* The shop is the first decision, and it is never implied. */}
@@ -78,7 +82,7 @@ export default async function FlavorsPage({
           <div
             role="tablist"
             aria-label="Choose a shop"
-            className="mb-8 flex flex-wrap gap-3"
+            className="mb-5 flex flex-wrap gap-3"
           >
             {locations.map((l) => {
               const current = l.key === shop.key;
@@ -138,6 +142,11 @@ export default async function FlavorsPage({
                 <>
                   <Link href={shopHref(shop)} className="btn-primary text-sm">
                     The {shop.name} shop
+                  </Link>
+                  {/* The board has no prices on it, and someone who read to
+                      the end of it is asking what a scoop costs. */}
+                  <Link href="/menu" className="btn-secondary text-sm">
+                    Menu and prices
                   </Link>
                   <a href={serving.phoneHref} className="btn-secondary text-sm">
                     Call {serving.phone}

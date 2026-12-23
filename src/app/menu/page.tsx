@@ -24,8 +24,12 @@ export default function MenuPage() {
       />
 
       <section className="mx-auto max-w-6xl px-5 pb-20">
-        {/* The per-shop view is one tap away, same component as the flavors page. */}
-        <ShopEntryLinks href={shopMenuHref} label={(l) => `Just ${l.name}'s counter`} />
+        {/* The per-shop view is one tap away, while both shops are open. */}
+        <ShopEntryLinks
+          lead="See one shop's menu:"
+          href={shopMenuHref}
+          label={(l) => l.name}
+        />
 
         <div className="grid gap-8 md:grid-cols-2">
           {menu.map((section, i) => (

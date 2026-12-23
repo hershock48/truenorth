@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import FlavorBadge from "@/components/FlavorBadge";
+import Link from "next/link";
 import FlavorBoardCard from "@/components/FlavorBoardCard";
 import Reveal from "@/components/Reveal";
 import { boardColumnSplit } from "@/data/shops";
@@ -11,19 +11,20 @@ import type { Allergen, Board } from "@/data/flavors";
  * One shop's whole case, with the three things a fifty-flavor list needs on
  * a phone (Kevin, 23 Dec 2026, the page ran nine screens):
  *
- *   1. The N and G key at the TOP. It used to sit under the last board, so
- *      the marks went unexplained for the whole read.
+ *   1. The N and G marks explained at the TOP. The key used to sit under
+ *      the last board, so the marks went unexplained for the whole read.
  *   2. Two switches that hide the flavors carrying a mark.
- *   3. A row of board names that stays under the header and jumps to each.
+ *   3. A row of board names that stays under the header and jumps to each,
+ *      with the price list beside it.
  *
  * The switches say "hide", never "nut free" or "gluten free". A flavor
  * without a mark has no nuts in the recipe; that is all the mark knows, and
  * the line under the switches sends anyone with an allergy to the counter.
  */
 
-const FILTERS: { allergen: Allergen; label: string; hidden: string }[] = [
-  { allergen: "nuts", label: "Hide nuts", hidden: "nuts" },
-  { allergen: "gluten", label: "Hide gluten", hidden: "gluten" },
+const FILTERS: { allergen: Allergen; label: string }[] = [
+  { allergen: "nuts", label: "Hide nuts" },
+  { allergen: "gluten", label: "Hide gluten" },
 ];
 
 const jumpId = (key: string) => `jump-${key}`;
@@ -66,17 +67,16 @@ export default function FlavorBoards({ boards }: { boards: Board[] }) {
 
   return (
     <div>
+      {/*
+        The switches ARE the key: each carries the mark it hides, so "N" is
+        explained by the button that says nuts. The first version was a
+        white panel with the key on one line, the switches on the next and
+        the allergy line under that, and on a phone it pushed the first
+        flavor off the first screen (walkthrough, 23 Dec 2026).
+      */}
       {filters.length > 0 ? (
-        <div className="mb-4 rounded-[--radius-card] border border-ink/10 bg-white px-5 py-4">
-          <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink">
-            {filters.map((f) => (
-              <span key={f.allergen} className="inline-flex items-center gap-1.5">
-                <FlavorBadge allergen={f.allergen} />
-                contains {f.hidden}
-              </span>
-            ))}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mb-3">
+          <div className="flex flex-wrap gap-2">
             {filters.map((f) => {
               const on = hide.includes(f.allergen);
               return (
@@ -85,10 +85,10 @@ export default function FlavorBoards({ boards }: { boards: Board[] }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggle(f.allergen)}
-                  className={`tap gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
+                  className={`tap gap-2 rounded-full pl-3 pr-4 text-sm font-semibold transition-colors ${
                     on
                       ? "bg-north-deep text-cream"
-                      : "border border-ink/20 text-ink hover:border-north-deep hover:text-north-deep"
+                      : "border border-ink/20 bg-white text-ink hover:border-north-deep hover:text-north-deep"
                   }`}
                 >
                   {/* A box that fills with a tick, so the switch reads as
@@ -107,42 +107,59 @@ export default function FlavorBoards({ boards }: { boards: Board[] }) {
                     {on ? <path d="M4.5 8.4l2.4 2.4 4.6-5" /> : null}
                   </svg>
                   {f.label}
+                  {/* The same mark the flavors carry, drawn here as a
+                      picture: the button already says the word. */}
+                  <span
+                    aria-hidden
+                    className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-cream-dim text-[0.7rem] font-bold text-ink"
+                  >
+                    {f.allergen === "nuts" ? "N" : "G"}
+                  </span>
                 </button>
               );
             })}
           </div>
-          <p className="mt-3 text-sm text-ink-soft">
+          <p className="mt-2 text-sm text-ink-soft">
             <span aria-live="polite">
               {hide.length > 0 ? `Showing ${showing} of ${total} flavors. ` : null}
             </span>
-            If you have an allergy, tell us at the counter before you order.
+            Have an allergy? Tell us at the counter.
           </p>
         </div>
       ) : null}
 
       {boards.length > 1 ? (
-        <nav
-          aria-label="Jump to a board"
-          className="sticky z-30 -mx-5 mb-6 border-b border-ink/10 bg-cream/95 px-5 py-2 backdrop-blur"
+        <div
+          className="sticky z-30 -mx-5 mb-4 flex items-center gap-3 border-b border-ink/10 bg-cream/95 px-5 py-2 backdrop-blur"
           style={{ top: "var(--header-h)" }}
         >
-          {/* One row that scrolls sideways on a phone. Wrapped, four names
-              took three rows and the bar ate a fifth of the screen. */}
-          <ul className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {shownBoards.map((b) => (
-              <li key={b.key} className="shrink-0">
-                <a
-                  href={`#${jumpId(b.key)}`}
-                  onClick={(e) => jump(e, b.key)}
-                  className="tap gap-2 whitespace-nowrap rounded-full border border-ink/15 bg-white px-4 text-sm font-semibold text-ink hover:border-north-deep hover:text-north-deep"
-                >
-                  {b.title}
-                  <span className="font-medium text-ink-soft">{b.flavors.length}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+          <nav aria-label="Jump to a board" className="min-w-0 flex-1">
+            {/* One row that scrolls sideways on a phone. Wrapped, four names
+                took three rows and the bar ate a fifth of the screen. */}
+            <ul className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {shownBoards.map((b) => (
+                <li key={b.key} className="shrink-0">
+                  <a
+                    href={`#${jumpId(b.key)}`}
+                    onClick={(e) => jump(e, b.key)}
+                    className="tap gap-2 whitespace-nowrap rounded-full border border-ink/15 bg-white px-4 text-sm font-semibold text-ink hover:border-north-deep hover:text-north-deep"
+                  >
+                    {b.title}
+                    <span className="font-medium text-ink-soft">{b.flavors.length}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {/* The board carries no prices, so the price list rides along with
+              it: one tap away however far down the flavors someone is. */}
+          <Link
+            href="/menu"
+            className="tap shrink-0 border-l border-ink/15 pl-3 text-sm font-semibold text-north-deep underline-offset-4 hover:underline"
+          >
+            Prices
+          </Link>
+        </div>
       ) : null}
 
       <div className="grid items-start gap-8 md:grid-cols-2">

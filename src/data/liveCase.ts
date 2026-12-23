@@ -26,8 +26,18 @@ import { MAX_FEED_BYTES, validateCaseFeed, type CaseFeed as Feed, type FeedFlavo
  * a bad feed into an empty one.
  */
 
-/** The result every consumer gets: boards plus the honest "last updated" label. */
-export type CaseData = { boards: Board[]; updatedLabel: string; live: boolean };
+/**
+ * The result every consumer gets: boards plus the honest "last updated"
+ * label. `stale` is true when that date is more than a few days back, or
+ * when the boards are the static fallback, which is a snapshot by nature.
+ * The pages read it to stop saying "right now" and "today" about a board
+ * nobody has touched in two weeks (it sat at 16 days on 23 Dec 2026).
+ */
+export type CaseData = { boards: Board[]; updatedLabel: string; live: boolean; stale: boolean };
+
+/** The case changes daily and the owner updates it when he can. Past this,
+    the page stops claiming the list is what is in the case this minute. */
+const STALE_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 
 const KNOWN_ALLERGENS: Allergen[] = ["nuts", "gluten"];
 
@@ -82,6 +92,10 @@ function label(updatedAt: number | null): string {
   });
 }
 
+function isStale(updatedAt: number | null): boolean {
+  return !updatedAt || Date.now() - updatedAt > STALE_AFTER_MS;
+}
+
 /**
  * A shop shut for the winter (site.ts closedForSeason) has nothing in its
  * case, whatever the feed or the static board says. Read straight off the
@@ -95,11 +109,11 @@ function shutForSeason(shop: LocationKey): boolean {
 /** One shop's boards, live when the feed answers, static otherwise. */
 export async function caseFor(shop: LocationKey): Promise<CaseData> {
   if (shutForSeason(shop)) {
-    return { boards: [], updatedLabel: boardUpdatedLabel, live: false };
+    return { boards: [], updatedLabel: boardUpdatedLabel, live: false, stale: true };
   }
   const feed = await fetchFeed(shop);
   if (!feed) {
-    return { boards: boardsFor(shop), updatedLabel: boardUpdatedLabel, live: false };
+    return { boards: boardsFor(shop), updatedLabel: boardUpdatedLabel, live: false, stale: true };
   }
   return {
     boards: feed.boards.map((b) => ({
@@ -110,6 +124,7 @@ export async function caseFor(shop: LocationKey): Promise<CaseData> {
     })),
     updatedLabel: label(feed.updatedAt),
     live: true,
+    stale: isStale(feed.updatedAt),
   };
 }
 
@@ -123,13 +138,13 @@ export async function caseFor(shop: LocationKey): Promise<CaseData> {
 export async function caseAll(): Promise<CaseData> {
   const shops = locations.filter((l) => !shutForSeason(l.key));
   if (shops.length === 0) {
-    return { boards: [], updatedLabel: boardUpdatedLabel, live: false };
+    return { boards: [], updatedLabel: boardUpdatedLabel, live: false, stale: true };
   }
   const feeds = await Promise.all(shops.map((l) => fetchFeed(l.key)));
   // All shops or none: a merged board where one shop's feed failed would
   // render half the truth with confident chips on it.
   if (feeds.some((f) => f === null)) {
-    return { boards, updatedLabel: boardUpdatedLabel, live: false };
+    return { boards, updatedLabel: boardUpdatedLabel, live: false, stale: true };
   }
 
   const merged = new Map<string, Board>();
@@ -171,5 +186,6 @@ export async function caseAll(): Promise<CaseData> {
     boards: [...merged.values()],
     updatedLabel: label(updatedAt),
     live: true,
+    stale: isStale(updatedAt),
   };
 }
