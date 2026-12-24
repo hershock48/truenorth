@@ -15,6 +15,9 @@ import {
   formatHour,
   fullAddress,
   isClosedForSeason,
+  reopenLabel,
+  seasonLine,
+  seasonPhrase,
   locations,
   mapsEmbedUrl,
   mapsUrl,
@@ -40,7 +43,7 @@ export function locationMetadata(l: Location): Metadata {
     // A shop shut for the winter never advertises its summer hours to a
     // search result.
     description: isClosedForSeason(l)
-      ? `True North Ice Cream in ${l.city}, MI, at ${fullAddress(l)}. ${SEASON_CLOSED_LINE}. ${l.offerings}`
+      ? `True North Ice Cream in ${l.city}, MI, at ${fullAddress(l)}. ${seasonLine(l)}. ${l.offerings}`
       : `True North Ice Cream in ${l.city}, MI, ${l.hoursSummary.toLowerCase()} at ${fullAddress(l)}. ${l.offerings}`,
     alternates: { canonical: `/${l.slug}` },
   };
@@ -60,6 +63,7 @@ export default async function LocationPage({ location }: { location: Location })
   const seasonShut = isClosedForSeason(location);
   const otherShut = isClosedForSeason(other);
   const serving = seasonShut && !otherShut ? other : location;
+  const reopens = seasonShut ? reopenLabel(location) : null;
 
   return (
     <>
@@ -90,7 +94,8 @@ export default async function LocationPage({ location }: { location: Location })
                 {/* One line only while every day truly shares one span. */}
                 {seasonShut ? (
                   <p className="mt-2 text-ink">
-                    {SEASON_CLOSED_LINE}. We will post the day we reopen here.
+                    {SEASON_CLOSED_LINE}.{" "}
+                    {reopens ? `We reopen ${reopens}.` : "We will post the day we reopen here."}
                   </p>
                 ) : span ? (
                   <p className="mt-2 text-ink">
@@ -123,7 +128,7 @@ export default async function LocationPage({ location }: { location: Location })
                       >
                         {other.name} shop
                       </Link>{" "}
-                      is {SEASON_CLOSED_LINE.toLowerCase()}.
+                      is {seasonPhrase(other)}.
                     </>
                   ) : (
                     <>
@@ -218,6 +223,7 @@ export default async function LocationPage({ location }: { location: Location })
             {seasonShut ? (
               <p className="mt-2 max-w-2xl text-cream/85">
                 This counter is {SEASON_CLOSED_LINE.toLowerCase()}, so its case is empty.
+                {reopens ? ` We reopen ${reopens}.` : null}
                 {otherShut ? null : (
                   <>
                     {" "}

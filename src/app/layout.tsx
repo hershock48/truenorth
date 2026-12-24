@@ -7,6 +7,14 @@ import ShopStatusBar from "@/components/ShopStatusBar";
 import { site, locations, isClosedForSeason } from "@/data/site";
 import { uniformDailySpan } from "@/data/shops";
 
+/*
+  Every page is rebuilt at least once an hour. A shop's winter closing can
+  end on a named day (site.ts `reopens`), and the pages that never fetch
+  anything (menu, about, catering, contact) would otherwise keep saying
+  "closed for the season" until the next deploy.
+*/
+export const revalidate = 3600;
+
 /**
  * Sora carries display sizes: geometric and slightly technical, which is the
  * compass side of the brand. Figtree carries body copy, which is the warm

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { boards, boardUpdatedLabel, boardsFor, type Board, type Flavor, type Allergen } from "@/data/flavors";
-import { locations } from "@/data/site";
+import { isClosedForSeason, locations } from "@/data/site";
 import type { LocationKey } from "@/data/shops";
 import { MAX_FEED_BYTES, validateCaseFeed, type CaseFeed as Feed, type FeedFlavor } from "@/data/caseFeed";
 
@@ -103,7 +103,8 @@ function isStale(updatedAt: number | null): boolean {
  * board on a counter that is dark until spring.
  */
 function shutForSeason(shop: LocationKey): boolean {
-  return locations.find((l) => l.key === shop)?.closedForSeason === true;
+  const l = locations.find((x) => x.key === shop);
+  return l ? isClosedForSeason(l) : false;
 }
 
 /** One shop's boards, live when the feed answers, static otherwise. */

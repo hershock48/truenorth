@@ -79,6 +79,7 @@ function live({
       "@/data/caseFeed": contract,
       "@/data/flavors": { boards: STATIC, boardsFor: () => STATIC, boardUpdatedLabel: "August 21" },
       "@/data/site": {
+        isClosedForSeason: (l) => l.closedForSeason === true,
         locations: [
           { key: "marshall", name: "Marshall", closedForSeason: shut.includes("marshall") },
           { key: "battlecreek", name: "Battle Creek", closedForSeason: shut.includes("battlecreek") },
