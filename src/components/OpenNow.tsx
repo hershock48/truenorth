@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   SEASON_CLOSED_LINE,
+  seasonLine,
   formatHour,
   isClosedForSeason,
   type Hours,
@@ -106,7 +107,8 @@ export default function OpenNow({
   /*
     Shut for the winter (site.ts closedForSeason): the daily clock is wrong
     for months, so the badge says the season line and never "Opens tomorrow
-    at 2pm". The text is static, the same on the server and in the browser.
+    at 2pm". The pill keeps the short line; the row has room for the
+    reopening day when the owner has named one.
   */
   const seasonShut = isClosedForSeason(location);
 
@@ -152,7 +154,7 @@ export default function OpenNow({
       <span className={`inline-flex items-center gap-2 text-sm font-medium ${text}`}>
         <StatusDot open={false} />
         {labelPart}
-        {SEASON_CLOSED_LINE}
+        {seasonLine(location)}
       </span>
     );
   }

@@ -80,6 +80,16 @@ export type Location = {
    * so reopening in spring is deleting this one line.
    */
   closedForSeason?: boolean;
+  /**
+   * The day this shop reopens, "YYYY-MM-DD", once the owner has named one.
+   * Two things follow from it. Every closed line adds the date ("Closed for
+   * the season, reopening February 1"). And the closing ends by itself: from
+   * that morning (shop time) isClosedForSeason answers false and the hours,
+   * the open clock and the board all come back, with nobody having to
+   * remember to delete a line on the day. Leave it off while no date is
+   * known, and the shop stays closed until closedForSeason is removed.
+   */
+  reopens?: string;
 };
 
 export const locations: Location[] = [
@@ -98,6 +108,10 @@ export const locations: Location[] = [
       "The full spread: the hand-scooped case, the soft serve machine, and the espresso bar, with a walk-up window and outdoor tables.",
     hours: daily(12, 21),
     hoursSummary: "Open noon to 9pm, every day",
+    // Vaughn, 24 Dec 2026: Marshall is closed for the season too, and
+    // reopens February 1.
+    closedForSeason: true,
+    reopens: "2027-02-01",
   },
   {
     key: "battlecreek",
@@ -123,13 +137,69 @@ export const locations: Location[] = [
 /** The words every surface uses for a shop that is shut for the winter. */
 export const SEASON_CLOSED_LINE = "Closed for the season";
 
+/** Today's date where the shops are, "YYYY-MM-DD", whatever clock asks. */
+export function shopDay(now: Date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Detroit",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+/**
+ * Is this shop shut for the winter on `day` ("YYYY-MM-DD")? Closed while the
+ * flag is set, until the reopening day if one is named. Kept apart from
+ * isClosedForSeason so the tests can ask about any day.
+ */
+export function closedOn(l: Location, day: string) {
+  if (l.closedForSeason !== true) return false;
+  return !(l.reopens && day >= l.reopens);
+}
+
+/** One argument on purpose: it is handed to filter(), which passes an index. */
 export function isClosedForSeason(l: Location) {
-  return l.closedForSeason === true;
+  return closedOn(l, shopDay());
+}
+
+/** "February 1" for a closed shop with a reopening day, null without one. */
+export function reopenLabel(l: Location): string | null {
+  if (!l.reopens) return null;
+  // Noon, so the printed day never slips across a time zone. The space is
+  // a non-breaking one: in the narrow top line the "1" wrapped to a row of
+  // its own.
+  return new Date(l.reopens + "T12:00:00")
+    .toLocaleDateString("en-US", { month: "long", day: "numeric" })
+    .replace(" ", "\u00a0");
+}
+
+/**
+ * The closed words for the middle of a sentence: "closed for the season",
+ * or "closed for the season, reopening February 1". Never run this through
+ * toLowerCase: it would take the capital off the month.
+ */
+export function seasonPhrase(l: Location) {
+  const day = reopenLabel(l);
+  const base = SEASON_CLOSED_LINE.toLowerCase();
+  return day ? `${base}, reopening ${day}` : base;
+}
+
+/** The same words standing alone: "Closed for the season, reopening February 1". */
+export function seasonLine(l: Location) {
+  const phrase = seasonPhrase(l);
+  return phrase.charAt(0).toUpperCase() + phrase.slice(1);
 }
 
 /** The one-line hours for cards, ledes and the footer: the season line while shut. */
 export function hoursLine(l: Location) {
-  return isClosedForSeason(l) ? SEASON_CLOSED_LINE : l.hoursSummary;
+  return isClosedForSeason(l) ? seasonLine(l) : l.hoursSummary;
+}
+
+/** hoursLine for the middle of a sentence. */
+export function hoursPhrase(l: Location) {
+  return isClosedForSeason(l) ? seasonPhrase(l) : l.hoursSummary.toLowerCase();
 }
 
 /** The first shop that is open this season, other than `not`. */
@@ -140,8 +210,10 @@ export function openShop(not?: Location) {
 /**
  * The both-shops hours sentence while a shop is shut for the season, built
  * from the same facts as the cards: "Marshall is open noon to 9pm, every
- * day. Battle Creek is closed for the season." Null while every shop is
- * open, so the home and contact pages keep their own hand-written line.
+ * day. Battle Creek is closed for the season." A closed shop with a date
+ * says it: "Marshall is closed for the season and reopens February 1."
+ * Null while every shop is open, so the home and contact pages keep their
+ * own hand-written line.
  */
 export function seasonSentence(): string | null {
   const shut = locations.filter(isClosedForSeason);
@@ -149,7 +221,11 @@ export function seasonSentence(): string | null {
   const open = locations.filter((l) => !isClosedForSeason(l));
   const lines = [
     ...open.map((l) => `${l.name} is ${l.hoursSummary.toLowerCase()}.`),
-    ...shut.map((l) => `${l.name} is ${SEASON_CLOSED_LINE.toLowerCase()}.`),
+    ...shut.map((l) => {
+      const day = reopenLabel(l);
+      const closed = SEASON_CLOSED_LINE.toLowerCase();
+      return day ? `${l.name} is ${closed} and reopens ${day}.` : `${l.name} is ${closed}.`;
+    }),
   ];
   return lines.join(" ");
 }

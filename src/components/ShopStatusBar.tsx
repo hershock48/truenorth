@@ -3,11 +3,12 @@
 import { StatusDot, useOpenState } from "@/components/OpenNow";
 import { uniformDailySpan } from "@/data/shops";
 import {
-  SEASON_CLOSED_LINE,
   formatHour,
   isClosedForSeason,
   locations,
+  SEASON_CLOSED_LINE,
   mapsUrl,
+  reopenLabel,
   type Location,
 } from "@/data/site";
 
@@ -23,7 +24,8 @@ import {
  * One row per shop that is open this season, with its buttons. A shop shut
  * for the winter gets words and no buttons: someone from that town needs to
  * know before they read any further, and a Directions button to a locked
- * door is worse than none.
+ * door is worse than none. With every shop shut the bar is those words
+ * alone, with the reopening day when the owner has named one.
  */
 function Row({ location }: { location: Location }) {
   const state = useOpenState(location.hours);
@@ -77,20 +79,42 @@ function Row({ location }: { location: Location }) {
 export default function ShopStatusBar() {
   const open = locations.filter((l) => !isClosedForSeason(l));
   const shut = locations.filter(isClosedForSeason);
-  if (open.length === 0) return null;
+  if (locations.length === 0) return null;
+  // No open row to sit under: the closed lines carry their own spacing.
+  const alone = open.length === 0;
   return (
-    <aside aria-label="Open today" className="border-b border-ink/10 bg-cream-dim">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-10 px-5">
+    <aside aria-label="Shop hours" className="border-b border-ink/10 bg-cream-dim">
+      <div
+        className={`mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 px-5 ${
+          alone ? "gap-y-1 py-3" : "justify-between"
+        }`}
+      >
         {open.map((l) => (
           <Row key={l.key} location={l} />
         ))}
         {/* Under the row on a phone, at the far end of it on a desktop. */}
         {shut.map((l) => (
-          <p key={l.key} className="-mt-1 w-full pb-2 pl-4 text-sm text-ink-soft md:mt-0 md:w-auto md:pb-0 md:pl-0">
+          <p
+            key={l.key}
+            className={`w-full text-sm text-ink-soft md:w-auto ${
+              alone ? "" : "-mt-1 pb-2 pl-4 md:mt-0 md:pb-0 md:pl-0"
+            }`}
+          >
             <span className="font-semibold text-ink">{l.name}</span>
             <span aria-hidden> · </span>
             <span className="sr-only">: </span>
-            {SEASON_CLOSED_LINE}
+            {/* Two pieces that each stay whole, so a narrow phone breaks the
+                line between them and not in the middle of either. */}
+            <span className="inline-block">
+              {SEASON_CLOSED_LINE}
+              {reopenLabel(l) ? "," : ""}
+            </span>
+            {reopenLabel(l) ? (
+              <>
+                {" "}
+                <span className="inline-block">reopening {reopenLabel(l)}</span>
+              </>
+            ) : null}
           </p>
         ))}
       </div>

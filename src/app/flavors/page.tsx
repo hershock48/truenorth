@@ -11,6 +11,7 @@ import {
   locations,
   locationBySlug,
   openShop,
+  reopenLabel,
   orderHref,
   shopHref,
 } from "@/data/site";
@@ -60,8 +61,13 @@ export default async function FlavorsPage({
   const seasonShut = isClosedForSeason(shop);
   const elsewhere = seasonShut ? openShop(shop) : undefined;
   const serving = elsewhere ?? shop;
+  const reopens = seasonShut ? reopenLabel(shop) : null;
+  // Every shop shut: there is no case to ask about and nobody at the phone.
+  const nobodyScooping = seasonShut && !elsewhere;
   const lede = seasonShut
     ? `Our ${shop.name} shop is ${SEASON_CLOSED_LINE.toLowerCase()}, so its case is empty.${
+        reopens ? ` We reopen ${reopens}.` : ""
+      }${
         elsewhere ? ` ${elsewhere.name} is scooping every day: pick it below to see the case.` : ""
       }`
     : count === 0
@@ -116,16 +122,18 @@ export default async function FlavorsPage({
               Adult flavors are 21 and up, ID at the counter. Everything is made without added
               dyes or hormones.
             </p>
-            <p className="mt-3 text-ink-soft">
-              Chasing a favorite? Call {serving.name} at{" "}
-              <a
-                href={serving.phoneHref}
-                className="font-medium text-north-deep underline-offset-4 hover:underline"
-              >
-                {serving.phone}
-              </a>{" "}
-              and we will tell you if it is in today.
-            </p>
+            {nobodyScooping ? null : (
+              <p className="mt-3 text-ink-soft">
+                Chasing a favorite? Call {serving.name} at{" "}
+                <a
+                  href={serving.phoneHref}
+                  className="font-medium text-north-deep underline-offset-4 hover:underline"
+                >
+                  {serving.phone}
+                </a>{" "}
+                and we will tell you if it is in today.
+              </p>
+            )}
             <div className="mt-5 flex flex-wrap gap-3">
               {/* Ordering is built and off (ORDERING_LIVE): this was the one
                   entry point not behind the flag, pointing at a page that 404s. */}
@@ -148,9 +156,11 @@ export default async function FlavorsPage({
                   <Link href="/menu" className="btn-secondary text-sm">
                     Menu and prices
                   </Link>
-                  <a href={serving.phoneHref} className="btn-secondary text-sm">
-                    Call {serving.phone}
-                  </a>
+                  {nobodyScooping ? null : (
+                    <a href={serving.phoneHref} className="btn-secondary text-sm">
+                      Call {serving.phone}
+                    </a>
+                  )}
                 </>
               )}
             </div>

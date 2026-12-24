@@ -10,6 +10,7 @@ import {
   mapsEmbedUrl,
   mapsUrl,
   openShop,
+  reopenLabel,
   orderHref,
   shopHref,
   type Location,
@@ -54,9 +55,11 @@ export default function MapCard({
   const span = uniformDailySpan(location.hours);
   // Shut for the winter: no hours table to read, and the second button
   // sends people to the shop that is scooping instead of a phone nobody
-  // is standing next to.
+  // is standing next to. With every shop shut there is no second button:
+  // the address and the number stay in the card as links.
   const seasonShut = isClosedForSeason(location);
   const elsewhere = seasonShut ? openShop(location) : undefined;
+  const reopens = seasonShut ? reopenLabel(location) : null;
 
   return (
     <div className="lift flex h-full flex-col overflow-hidden rounded-[--radius-panel] border border-ink/10 bg-white">
@@ -89,10 +92,18 @@ export default function MapCard({
             moment a day diverges it becomes seven honest rows. */}
         <dl className="mt-4 border-y border-ink/10 py-3 text-sm">
           {seasonShut ? (
-            <div className="flex justify-between gap-4">
-              <dt className="font-medium text-ink-soft">Hours</dt>
-              <dd className="font-semibold text-ink">{SEASON_CLOSED_LINE}</dd>
-            </div>
+            <>
+              <div className="flex justify-between gap-4">
+                <dt className="font-medium text-ink-soft">Hours</dt>
+                <dd className="font-semibold text-ink">{SEASON_CLOSED_LINE}</dd>
+              </div>
+              {reopens ? (
+                <div className="flex justify-between gap-4 pt-1">
+                  <dt className="font-medium text-ink-soft">Reopening</dt>
+                  <dd className="font-semibold text-ink">{reopens}</dd>
+                </div>
+              ) : null}
+            </>
           ) : span ? (
             <div className="flex justify-between gap-4">
               <dt className="font-medium text-ink-soft">Every day</dt>
@@ -193,7 +204,7 @@ export default function MapCard({
                 >
                   {elsewhere.name} is open
                 </Link>
-              ) : (
+              ) : seasonShut ? null : (
                 <>
                   {/* Directions beside Call: the address above is a link, but
                       a small one, and getting there is the commonest reason

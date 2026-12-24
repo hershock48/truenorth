@@ -3,12 +3,12 @@ import InquiryForm from "@/components/InquiryForm";
 import MapCard from "@/components/MapCard";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
-import { hoursLine, locations, seasonSentence, site } from "@/data/site";
+import { hoursPhrase, locations, seasonSentence, site } from "@/data/site";
 
 // Built from site.ts so a shop shut for the winter reads "closed for the
 // season" here too, and a corrected address or schedule is one edit.
 const whereAndWhen = locations
-  .map((l) => `${l.street} in ${l.city} (${hoursLine(l).toLowerCase()})`)
+  .map((l) => `${l.street} in ${l.city} (${hoursPhrase(l)})`)
   .join(" and ");
 
 export const metadata: Metadata = {

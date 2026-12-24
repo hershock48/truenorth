@@ -8,7 +8,7 @@ import MapCard from "@/components/MapCard";
 import MeltEdge from "@/components/MeltEdge";
 import Reveal from "@/components/Reveal";
 import { caseFor } from "@/data/liveCase";
-import { locations, seasonSentence } from "@/data/site";
+import { locations, openShop, seasonSentence } from "@/data/site";
 
 /*
   Copy discipline (glaze.md): "homemade" is their word and their promise, so it
@@ -94,9 +94,17 @@ export default async function Home() {
             put in it yourself.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
-            <Link href="/flavors" className="btn-primary">
-              See what&apos;s in the case
-            </Link>
+            {/* With every shop shut for the winter the case is empty, so
+                the first button is the menu, which is still true. */}
+            {openShop() ? (
+              <Link href="/flavors" className="btn-primary">
+                See what&apos;s in the case
+              </Link>
+            ) : (
+              <Link href="/menu" className="btn-primary">
+                Menu and prices
+              </Link>
+            )}
             <Link href="/catering" className="btn-secondary">
               Catering and cakes
             </Link>
