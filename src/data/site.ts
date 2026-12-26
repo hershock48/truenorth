@@ -128,9 +128,10 @@ export const locations: Location[] = [
       "Hand-scooped flavors and waffle cones made fresh in the shop, with a deep dairy-free and sorbet lineup.",
     hours: daily(14, 21),
     hoursSummary: "Open 2 to 9pm, every day",
-    // Kevin, 11 Nov 2026: Battle Creek is closed for the season. No
-    // reopening date yet, so nothing on the site names one.
+    // Kevin, 11 Nov 2026: Battle Creek is closed for the season.
+    // Kevin, 26 Dec 2026: it reopens March 1.
     closedForSeason: true,
+    reopens: "2027-03-01",
   },
 ];
 
