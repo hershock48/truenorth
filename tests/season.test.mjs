@@ -40,10 +40,19 @@ test("the closed words carry the day, with the month still capitalised", () => {
   assert.equal(site.seasonLine(undated), "Closed for the season");
 });
 
-test("the real shops today: Marshall carries February 1, Battle Creek no date", () => {
+test("the real shops today: Marshall carries February 1, Battle Creek March 1", () => {
   const [marshall, battleCreek] = site.locations;
   assert.equal(marshall.closedForSeason, true);
   assert.equal(marshall.reopens, "2027-02-01");
   assert.equal(battleCreek.closedForSeason, true);
-  assert.equal(battleCreek.reopens, undefined);
+  assert.equal(battleCreek.reopens, "2027-03-01");
+  assert.equal(site.seasonLine(battleCreek), "Closed for the season, reopening March\u00a01");
+});
+
+test("February: Marshall is open again while Battle Creek is still closed", () => {
+  const [marshall, battleCreek] = site.locations;
+  assert.equal(site.closedOn(marshall, "2027-02-01"), false);
+  assert.equal(site.closedOn(battleCreek, "2027-02-01"), true);
+  assert.equal(site.closedOn(battleCreek, "2027-02-28"), true);
+  assert.equal(site.closedOn(battleCreek, "2027-03-01"), false);
 });
